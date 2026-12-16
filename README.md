@@ -58,7 +58,7 @@
 完整步骤见 [`docs/DEPLOY.md`](docs/DEPLOY.md)，最短路径：
 
 1. **仓库**：代码推到 GitHub（默认分支 `master`）。
-2. **开启 Pages**：仓库 Settings → Pages → Build and deployment → Source 选 **GitHub Actions**。
+2. **开启 Pages**：仓库 Settings → Pages → Build and deployment → Source 选 **GitHub Actions**（本仓库已完成，站点 `https://stillwaterguai.github.io/wbs-hog/`）。
 3. **触发构建**：push 到 `master`，或 Actions 里手动运行 `Deploy plugin to GitHub Pages`。
 4. **拿到地址**：`https://<用户名>.github.io/<仓库名>/`（本项目即 `https://stillwaterguai.github.io/wbs-hog/`）。
 5. **接入飞书**：多维表格 → 右上角「多维表格插件」→ 底部「自定义插件」→「+ 新增插件」→ 插件名称填「序 WBS」，服务地址填第 4 步地址 → 确定。

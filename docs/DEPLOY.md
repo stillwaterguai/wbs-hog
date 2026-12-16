@@ -26,13 +26,20 @@ git push origin master
 
 仓库已配置 remote：`https://github.com/stillwaterguai/wbs-hog`。
 
-## 2. 开启 GitHub Pages
+> **本机 DNS 污染时的推送**：若 `github.com` 被解析到错误地址（`git push` 报 `Failed to connect to github.com port 443`），可先用本地转发脚本把 `github.com` 固定到可用 IP，再走代理推送：
+>
+> ```powershell
+> node .scripts/github-relay.mjs          # 另开一个窗口常驻
+> git -c http.proxy=http://127.0.0.1:8899 push origin master
+> ```
 
-仓库页面 → **Settings → Pages → Build and deployment**：
+## 2. 开启 GitHub Pages（已完成）
 
-- **Source** 选择 **GitHub Actions**（不要选 “Deploy from a branch”）
+仓库页面 → **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**（不要选 “Deploy from a branch”）。
 
-只需设置一次。若仓库是私有的，Pages 需要 GitHub Pro/Team 及以上；否则把仓库设为 public（本项目不含任何密钥）。
+本仓库已按此配置好（`build_type = workflow`，站点 `https://stillwaterguai.github.io/wbs-hog/`），默认分支也已改为 `master`。若在别处重建仓库，注意：GitHub 首次启用 Pages 时会自动创建 `github-pages` 环境，其**部署分支白名单**默认只含当时的默认分支；默认分支叫 `main` 而代码推在 `master` 时，`deploy` job 会以「Branch "master" is not allowed to deploy to github-pages」直接失败，需在 Settings → Environments → github-pages → Deployment branches 里把 `master` 加进去。
+
+Pages 对 private 仓库需要 GitHub Pro/Team 及以上；本项目仓库为 public，不含任何密钥。
 
 ## 3. 触发并观察构建
 
@@ -95,6 +102,8 @@ Actions 重新发布后，飞书里的插件**刷新页面**即加载新版本�
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
 | 打开服务地址 404 | Pages 未开启 / 选成了 branch 部署 / 路径少了仓库名 | 检查 Settings → Pages，确认地址是 `/<仓库名>/` |
+| `deploy` job 0 步直接失败 | `github-pages` 环境的分支白名单里没有当前分支 | Settings → Environments → github-pages → Deployment branches 加入 `master` |
+| `git push` 连不上 github.com | 本机 DNS 把 github.com 解析到不可用地址 | 用 `node .scripts/github-relay.mjs` + `git -c http.proxy=http://127.0.0.1:8899 push` |
 | Actions 失败在 `npm ci` | `package-lock.json` 与 `package.json` 不一致 | 本地 `npm install` 后把新的 lock 文件一起提交 |
 | 页面白屏、控制台报 MIME/404 | `base` 配置或托管在子路径下路径错误 | 保持 `vite.config.ts` 的 `base: "./"`，重新构建 |
 | 飞书里一直显示「演示模式」 | 页面没有被 iframe 嵌入（直接用新标签页打开） | 从插件面板内打开；或地址后加 `?runtime=feishu` 强制连接 |
