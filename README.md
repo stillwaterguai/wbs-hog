@@ -116,7 +116,28 @@ npm run preview    # 预览构建产物 http://localhost:4173
 - 强制切换运行环境：`?runtime=demo` / `?runtime=feishu`。
 - 在飞书里联调本地代码：桌面客户端可以直接把服务地址临时填成 `http://localhost:3000`（localhost 被视为可信来源）；换成局域网 IP 或 http 域名会被混合内容拦截，此时用内网穿透（如 `cloudflared tunnel --url http://localhost:3000`）拿一个 https 地址再填。
 
-## 六、边界与注意事项
+## 六、上架到插件市场（商品发布）
+
+除了自用的「自定义插件 + 服务地址」，同一份代码也可以作为**商品**上架到飞书多维表格开发者中心，由飞书自己托管运行，不需要填服务地址。
+
+已实测通过的配置：
+
+- 商品类型选 **插件**，插件类型 **应用模式**；
+- 「插件代码 GitHub 地址」填 **仓库地址**（不是 Pages 地址）：`https://github.com/stillwaterguai/wbs-hog`。填站点地址会报 `deploy failed: Only GitHub repositories are supported`；
+- **平台不会替你构建**，它直接取仓库里的静态产物部署。所以 `dist/` 必须保持提交在仓库里（`.gitignore` 里的 `dist/` 对已跟踪文件不生效），否则报「插件部署失败，请检查仓库内容后重试」。
+
+因此每次改完代码，上架前固定做一遍：
+
+```bash
+npm run build
+git add -f dist
+git commit -m "build: 更新 dist"
+git push origin master
+```
+
+然后在开发者中心对该商品点「发布」。`dist/index.html` 用的是相对路径（`base: "./"`），放在任何子路径下都能加载。
+
+## 七、边界与注意事项
 
 - **访问可达性**：`*.github.io` 在部分企业网络或中国大陆网络下不稳定，插件可能白屏或加载慢。生产使用建议绑定自定义域名 + CDN，或把 `dist/` 托管到企业内静态服务器，服务地址仍然可用。
 - **缓存**：Pages 有 CDN 缓存，发布后若仍是旧界面，强制刷新（Ctrl/Cmd + Shift + R）或等待几分钟。
@@ -125,6 +146,6 @@ npm run preview    # 预览构建产物 http://localhost:4173
 - **权限**：添加插件需要当前用户对这张多维表格有可编辑或可管理权限；开启高级权限时仅可管理者能添加。
 - **数据面**：页面只通过官方 SDK 与飞书主端通信，不经过任何第三方服务器；仓库里没有 token，也不该放 token。
 
-## 七、旧方案存档
+## 八、旧方案存档
 
 `legacy/` 保留了改造前的独立应用形态：Hono + tRPC + Drizzle/MySQL 后端、webpack + `@lark-opdev/cli` 上传的「数据表视图插件」配置（`app.json`、`scripts/upload.mjs`）。它需要企业自建应用、BlockTypeID 与管理员审核，与本仓库当前的「GitHub Pages + 服务地址」路线不兼容，仅作历史参考，不参与构建。

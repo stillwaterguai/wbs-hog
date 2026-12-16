@@ -112,6 +112,8 @@ Actions 重新发布后，飞书里的插件**刷新页面**即加载新版本�
 | 写回报「缺少选项」 | 单选字段没有对应选项 | 在多维表格里补齐选项 |
 | 飞书里页面打不开、加载很慢 | `github.io` 在部分网络下不可达 | 绑定自定义域名 + CDN，或把 `dist/` 放到企业内静态服务器 |
 | 一直停在「无法连接飞书多维表格」 | 页面不是在多维表格内打开，或该租户的插件宿主不支持当前 SDK 协议 | 先从「自定义插件」面板内打开；桌面端可把服务地址临时指向 `http://localhost:3000` 用 `npm run dev` 联调 |
+| 商品发布报 `deploy failed: Only GitHub repositories are supported` | 「插件代码 GitHub 地址」填成了站点地址（`*.github.io`） | 改成仓库地址 `https://github.com/stillwaterguai/wbs-hog` |
+| 商品发布报「插件部署失败，请检查仓库内容后重试」 | 平台不构建，只取仓库里的静态产物，而仓库里没有 `dist/` | `npm run build` 后 `git add -f dist` 提交推送，再发布 |
 | 本地用局域网 IP 填服务地址被拦 | https 页面加载 http iframe 属混合内容（localhost 例外） | 用内网穿透（如 `cloudflared tunnel --url http://localhost:3000`）换成 https 地址 |
 
 ## 9. 可选：绑定自定义域名
@@ -122,3 +124,25 @@ Actions 重新发布后，飞书里的插件**刷新页面**即加载新版本�
 4. 把飞书里的服务地址改成新域名。
 
 自定义域名能显著改善国内访问稳定性，也能规避 `github.io` 被企业网关拦截的情况。
+
+## 10. 可选：上架到插件市场（商品发布）
+
+走「飞书多维表格开发者中心 → 商品管理 → 创建商品」，由飞书托管，用户无需填服务地址。已实测可用的填法：
+
+| 字段 | 值 |
+| --- | --- |
+| 商品类型 | 插件 |
+| 选择插件类型 | 应用模式 |
+| 插件代码 GitHub 地址 | `https://github.com/stillwaterguai/wbs-hog`（仓库地址，不是 Pages 地址） |
+| 发布范围 | 本人可见 / 当前企业可见 / 公开，按需 |
+
+关键约束：**平台只做部署，不做构建**。它取仓库里的静态产物直接托管，所以 `dist/` 必须提交在仓库中，且每次改完代码都要重新构建并提交：
+
+```bash
+npm run build
+git add -f dist
+git commit -m "build: 更新 dist"
+git push origin master
+```
+
+然后在商品列表点「发布」。这条路线与第 1–7 节的 Pages 路线互不影响：Pages 走 Actions 构建，商品走仓库里的 `dist/`，两条都能用。
