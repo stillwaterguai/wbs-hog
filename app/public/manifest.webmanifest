@@ -1,0 +1,14 @@
+{
+  "name": "序 WBS · 飞书多维表格视图",
+  "short_name": "序 WBS",
+  "description": "层级任务、年周日时间轴、多段日程与拖拽排期工作台。",
+  "theme_color": "#d6de6e",
+  "background_color": "#f7f7f3",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
